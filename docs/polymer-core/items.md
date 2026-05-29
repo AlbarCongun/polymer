@@ -53,6 +53,28 @@ The `stack` item is what server sends by default and should never be modified.
 If you need more control, you can also override `ItemStack getPolymerItemStack(ItemStack itemStack, TooltipType type, PacketContext context)`,
 however doing it incorrectly will result in items converting to vanilla ones in creative and desyncing in inventory.
 
+### Creating custom Armor
+Creating custom armor with Polymer is very similar to creating regular items. You should implement `PolymerItem` (or `VanillaModeledPolymerItem`) and use standard Minecraft methods for defining armor properties.
+
+In modern Minecraft versions (1.20.5+), armor properties are defined via the `EQUIPPABLE` component. When creating your item, you can use `humanoidArmor` in `Item.Settings`.
+
+Example armor implementation:
+```java
+public class MyCustomArmor extends Item implements VanillaModeledPolymerItem {
+    private final Item clientItem;
+
+    public MyCustomArmor(Holder<ArmorMaterial> material, ArmorType type, Item clientItem, Item.Properties properties) {
+        super(properties.humanoidArmor(material, type));
+        this.clientItem = clientItem;
+    }
+
+    @Override
+    public Item getPolymerItem(ItemStack itemStack, PacketContext context) {
+        return this.clientItem;
+    }
+}
+```
+
 ## Item Groups support
 You can create server side Item Groups, which will be later synced with Polymer-compatible clients.
 They also allow you to create server side Creative categories, that are accessible via `/polymer creative` command.
